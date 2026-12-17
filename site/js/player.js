@@ -1,7 +1,7 @@
 // Player screen: join a room, pick a team, buzz.
 import { $, esc, money, uid, getJSON, setJSON, cleanRoom } from './util.js';
 import { connect, STATUS } from './sync.js';
-import { themeLabel } from './theme-toggle.js';
+import { APP, THEMES, HEX, SCREEN, isTheme, cleanTitle, paint, ownScreen, lastGameLook, saveGameLook } from './look.js';
 
 export function player() {
   const PK = 'buzz-board-player';
@@ -42,11 +42,42 @@ export function player() {
   };
   const hello = () => T && T.send({ k: 'hello', pid: P.pid, name: P.name, team: P.team });
 
+  // The game's look comes from the host. Until it arrives, use the last one this device saw.
+  const G = { ...lastGameLook(), title: '' };
+  function showLook() {
+    paint(ownScreen() || G.name, G.accent);
+    document.title = G.title || APP;
+  }
+  // Values from the sync are untrusted: unknown themes and anything but #rrggbb are dropped, and the title is escaped
+  // when shown.
+  function takeLook(m) {
+    const name = isTheme(m.theme) ? m.theme : 'ember',
+      accent = typeof m.accent === 'string' && HEX.test(m.accent) ? m.accent.toLowerCase() : '',
+      title = cleanTitle(m.title);
+    if (name === G.name && accent === G.accent && title === G.title) return;
+    Object.assign(G, { name, accent, title });
+    saveGameLook(name, accent);
+    showLook();
+  }
+  function toggleScreen() {
+    try {
+      if (ownScreen()) localStorage.removeItem(SCREEN);
+      else localStorage.setItem(SCREEN, THEMES[G.name].dark ? 'daylight' : 'ember');
+    } catch {}
+    showLook();
+    render();
+    $('screen').focus();
+  }
+  const screenLabel = () =>
+    ownScreen() ? "Use the game's colours" : THEMES[G.name].dark ? 'Light screen' : 'Dark screen';
+
   function join() {
     if (T) T.close();
     H = null;
     waited = false;
     joined = true;
+    G.title = '';
+    showLook();
     save();
     T = connect(P.room, onMsg, (s) => {
       status = s;
@@ -73,6 +104,7 @@ export function player() {
   function onMsg(m) {
     if (!m || m.k !== 'state' || m.room !== P.room) return;
     H = m;
+    takeLook(m);
     if (m.ask) hello();
     if (myBuzz && myBuzz !== H.clue) myBuzz = null;
     if (P.team && !H.teams.some((t) => t.id === P.team)) {
@@ -160,7 +192,8 @@ export function player() {
   function render() {
     const app = $('app');
     if (!joined) {
-      app.innerHTML = `<main class="pl"><h1>Buzz Board</h1>
+      document.title = APP;
+      app.innerHTML = `<main class="pl"><h1>${APP}</h1>
       <form class="card" id="jf"><label for="room">Room code<input id="room" autocomplete="off" maxlength="8" value="${esc(P.room)}" required></label>
       <label for="pname">Your name<input id="pname" autocomplete="nickname" maxlength="28" value="${esc(P.name)}" required></label>
       <button class="big" type="submit">Join</button></form>
@@ -175,7 +208,9 @@ export function player() {
       return;
     }
 
-    const top = `<div class="me"><span>${esc(P.name)}${P.team && H ? ' · ' + esc(teamName(P.team)) : ''}</span><span class="pill${status === 'live' || status === 'local' ? ' ok' : ''}">${esc(STATUS[status] || '')} · ${esc(P.room)}</span></div>`;
+    const top =
+      (G.title ? `<h1 class="gt">${esc(G.title)}</h1>` : '') +
+      `<div class="me"><span>${esc(P.name)}${P.team && H ? ' · ' + esc(teamName(P.team)) : ''}</span><span class="pill${status === 'live' || status === 'local' ? ' ok' : ''}">${esc(STATUS[status] || '')} · ${esc(P.room)}</span></div>`;
 
     if (!H) {
       app.innerHTML = `<main class="pl">${top}<div class="buzzwrap"><p class="status">${waited ? 'No host in this room yet.' : 'Finding the host…'}</p>
@@ -205,7 +240,7 @@ export function player() {
     app.innerHTML = `<main class="pl">${top}<div class="buzzwrap">
       <button class="buzz${won ? ' won' : ''}" id="buzz" type="button"${canBuzz() ? '' : ' disabled'}>${label}</button>
       <p class="status" role="status">${esc(st)}</p><p class="sub">${esc(sub)}${canBuzz() ? ' · or press the space bar' : ''}</p></div>
-      <div class="me"><button class="linkbtn" id="chteam" type="button">Change team</button><button class="linkbtn" id="leave" type="button">Leave room</button><button class="linkbtn" data-theme-btn type="button">${themeLabel()}</button></div></main>`;
+      <div class="me"><button class="linkbtn" id="chteam" type="button">Change team</button><button class="linkbtn" id="leave" type="button">Leave room</button><button class="linkbtn" id="screen" type="button">${screenLabel()}</button></div></main>`;
     $('buzz').onclick = buzz;
     $('chteam').onclick = () => {
       P.team = 0;
@@ -213,6 +248,7 @@ export function player() {
       hello();
       render();
     };
+    $('screen').onclick = toggleScreen;
     $('leave').onclick = leave;
   }
 

@@ -40,6 +40,7 @@ export const fresh = (Q, names, keep) => {
       secs: 30,
       mode: 'buzz',
       room: newRoom(),
+      look: {},
     },
     keep || {},
   );
@@ -66,6 +67,7 @@ export function upgrade(S, Q) {
   S.boost = S.boost || {};
   S.tbw = S.tbw || 0;
   S.tbi = S.tbi || 0;
+  if (!S.look || typeof S.look !== 'object') S.look = {}; // the host's title and colours
   return S;
 }
 

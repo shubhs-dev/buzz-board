@@ -5,6 +5,7 @@ import { clue, team, val, result } from '../game.js';
 import { ctx } from './state.js';
 import { drawJoin, drawTeams } from './board.js';
 import { drawBuzz, startTimer, ANSWER_SECS } from './clue.js';
+import { look } from './settings.js';
 
 // Everything players are told. Clue text, responses, wagers and scores are not in it.
 export function hostState() {
@@ -12,11 +13,15 @@ export function hostState() {
   const c = B.clue ? clue(Q, B.clue) : null,
     dd = cur && cur.dd && cur.stage < 2 ? S.ddTeam[cur.k] : 0,
     R = result(S, Q),
-    kind = cur && cur.kind;
+    kind = cur && cur.kind,
+    L = look();
   return {
     k: 'state',
     room: S.room,
     rev: ++ctx.rev,
+    title: L.title,
+    theme: L.name,
+    accent: L.accent,
     mode: kind || (cur && cur.dd ? 'dd' : S.mode),
     teams: S.teams.map((t) => ({ id: t.id, n: t.n })),
     stage: cur ? cur.stage : 0,

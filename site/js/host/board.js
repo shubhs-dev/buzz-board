@@ -5,6 +5,7 @@ import { team, total, result, nextTurn } from '../game.js';
 import { ctx, save } from './state.js';
 import { broadcast } from './realtime.js';
 import { open, openFinal, openTb } from './clue.js';
+import { applyLook } from './settings.js';
 
 const joinURL = () => location.origin + location.pathname + '?room=' + ctx.S.room;
 
@@ -73,6 +74,7 @@ export function drawTeams() {
 }
 
 export function render() {
+  applyLook();
   drawBoard();
   drawTeams();
   $('msg').textContent = ctx.msg;

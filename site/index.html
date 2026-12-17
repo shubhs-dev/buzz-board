@@ -7,12 +7,19 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800;900&display=swap" rel="stylesheet" />
-    <!-- Set the saved light or dark theme before the page paints -->
+    <!-- Paint this screen's last colours before the page shows, so a reload doesn't flash the default theme.
+         js/look.js works them out and saves them. -->
     <script>
       try {
-        document.documentElement.dataset.theme =
-          localStorage.getItem('buzz-board-theme') === 'light' ? 'light' : 'dark';
-      } catch (e) {}
+        const c = (JSON.parse(localStorage.getItem('buzz-board-look')) || {})[
+          location.hash === '#host' ? 'host' : 'player'
+        ];
+        if (c && c.vars) {
+          const r = document.documentElement;
+          for (const k in c.vars) if (/^[a-z]+$/.test(k)) r.style.setProperty('--' + k, String(c.vars[k]));
+          r.style.colorScheme = c.scheme === 'light' ? 'light' : 'dark';
+        }
+      } catch {}
     </script>
     <link rel="stylesheet" href="css/base.css" />
     <link rel="stylesheet" href="css/host.css" />
