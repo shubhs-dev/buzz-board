@@ -1,0 +1,62 @@
+# Publishes site/ to GitHub Pages. With the repository variables QUIZ_HTTP_DOMAIN, QUIZ_REALTIME_DOMAIN and
+# QUIZ_API_KEY set (aws/setup.sh prints them), it writes site/config.js so players connect over AppSync Events.
+# With none of them set it publishes without config.js, and the page runs in local mode.
+name: Deploy to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+
+      - name: Write config.js from repository variables
+        env:
+          HTTP_DOMAIN: ${{ vars.QUIZ_HTTP_DOMAIN }}
+          REALTIME_DOMAIN: ${{ vars.QUIZ_REALTIME_DOMAIN }}
+          API_KEY: ${{ vars.QUIZ_API_KEY }}
+        run: |
+          set -euo pipefail
+          rm -f site/config.js
+          if [[ -z $HTTP_DOMAIN && -z $REALTIME_DOMAIN && -z $API_KEY ]]; then
+            echo "::notice::No QUIZ_* variables set: publishing without config.js, so the page runs in local mode."
+            exit 0
+          fi
+          if [[ -z $HTTP_DOMAIN || -z $REALTIME_DOMAIN || -z $API_KEY ]]; then
+            echo "::error::Set all three of QUIZ_HTTP_DOMAIN, QUIZ_REALTIME_DOMAIN and QUIZ_API_KEY, or none of them."
+            exit 1
+          fi
+          # The values go into JavaScript, so allow only what AppSync domains and keys look like.
+          [[ $HTTP_DOMAIN =~ ^[a-z0-9.-]+\.amazonaws\.com$ ]] || { echo "::error::QUIZ_HTTP_DOMAIN is not an AppSync domain."; exit 1; }
+          [[ $REALTIME_DOMAIN =~ ^[a-z0-9.-]+\.amazonaws\.com$ ]] || { echo "::error::QUIZ_REALTIME_DOMAIN is not an AppSync domain."; exit 1; }
+          [[ $API_KEY =~ ^[A-Za-z0-9_-]+$ ]] || { echo "::error::QUIZ_API_KEY has unexpected characters."; exit 1; }
+          printf 'window.QUIZ_CONFIG = {\n  httpDomain: "%s",\n  realtimeDomain: "%s",\n  apiKey: "%s",\n  namespace: "quiz"\n};\n' \
+            "$HTTP_DOMAIN" "$REALTIME_DOMAIN" "$API_KEY" > site/config.js
+          echo "Wrote site/config.js for $HTTP_DOMAIN"
+
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: site
+
+      - id: deployment
+        uses: actions/deploy-pages@v4
