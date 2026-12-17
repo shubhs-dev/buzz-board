@@ -10,8 +10,15 @@ CONFIG_FILE="$SCRIPT_DIR/../site/config.js"
 DEFAULT_EXPIRES=$(( $(date -u +%s) + 30 * 86400 ))
 NAMESPACE="quiz"
 
-PROFILE=""
-REGION="eu-west-2"
+DEFAULT_REGION="eu-west-2"
+
+# Profile and region: a flag wins, then the environment, then the default.
+PROFILE="${AWS_PROFILE:-}"
+PROFILE_FROM=$([[ -n $PROFILE ]] && echo "AWS_PROFILE" || echo "the CLI's default")
+REGION="${AWS_REGION:-${AWS_DEFAULT_REGION:-$DEFAULT_REGION}}"
+if [[ -n ${AWS_REGION:-} ]]; then REGION_FROM="AWS_REGION"
+elif [[ -n ${AWS_DEFAULT_REGION:-} ]]; then REGION_FROM="AWS_DEFAULT_REGION"
+else REGION_FROM="default"; fi
 NAME="buzz-board"
 EXPIRES="$DEFAULT_EXPIRES"
 DRY_RUN=0
@@ -23,11 +30,13 @@ Usage: setup.sh [options]
 Creates an AppSync Events API (API_KEY auth for connect, publish and subscribe),
 a channel namespace "$NAMESPACE" and an API key, then writes ../site/config.js
 and records the API id in aws/.state. Safe to re-run: an API id in .state that
-still exists is reused.
+still exists is reused. At the end it prints the values for the repository
+variables that the GitHub Pages workflow reads.
 
 Options:
-  --profile NAME    AWS CLI profile to use (default: the CLI's default)
-  --region REGION   AWS region (default: eu-west-2)
+  --profile NAME    AWS CLI profile (default: \$AWS_PROFILE, else the CLI's default)
+  --region REGION   AWS region (default: \$AWS_REGION, else \$AWS_DEFAULT_REGION,
+                    else $DEFAULT_REGION)
   --name NAME       API name (default: buzz-board)
   --expires WHEN    API key expiry: epoch seconds or UTC time such as
                     2027-01-31T23:59:00Z (default: 30 days from now).
@@ -64,8 +73,8 @@ run() {
 
 while [[ $# -gt 0 ]]; do
   case $1 in
-    --profile) [[ $# -ge 2 ]] || die "--profile needs a value"; PROFILE=$2; shift 2 ;;
-    --region)  [[ $# -ge 2 ]] || die "--region needs a value";  REGION=$2;  shift 2 ;;
+    --profile) [[ $# -ge 2 ]] || die "--profile needs a value"; PROFILE=$2; PROFILE_FROM="--profile"; shift 2 ;;
+    --region)  [[ $# -ge 2 ]] || die "--region needs a value";  REGION=$2;  REGION_FROM="--region";  shift 2 ;;
     --name)    [[ $# -ge 2 ]] || die "--name needs a value";    NAME=$2;    shift 2 ;;
     --expires) [[ $# -ge 2 ]] || die "--expires needs a value"; EXPIRES=$2; shift 2 ;;
     --dry-run) DRY_RUN=1; shift ;;
@@ -74,8 +83,12 @@ while [[ $# -gt 0 ]]; do
   esac
 done
 
+[[ $REGION =~ ^[a-z]{2}(-[a-z]+)+-[0-9]$ ]] || die "region '$REGION' does not look like an AWS region (e.g. eu-west-2)"
+[[ -z $PROFILE || $PROFILE =~ ^[A-Za-z0-9_.@+=,/\ -]+$ ]] || die "profile '$PROFILE' has unexpected characters"
 [[ $NAME =~ ^[A-Za-z0-9_\ -]{1,50}$ ]] || die "--name must be 1-50 characters of letters, digits, space, - or _"
-command -v aws >/dev/null 2>&1 || die "aws CLI not found on PATH"
+if [[ $DRY_RUN -eq 0 ]]; then
+  command -v aws >/dev/null 2>&1 || die "aws CLI not found on PATH"
+fi
 
 export AWS_PAGER=""
 AWS=(aws)
@@ -113,6 +126,15 @@ if (( LIFETIME < 86400 + 600 )); then
   EXPIRES_EPOCH=$NEW_EPOCH
 fi
 
+write_state() {
+  {
+    echo "API_ID=$API_ID"
+    echo "REGION=$REGION"
+    echo "NAME=$NAME"
+    if [[ -n $PROFILE ]]; then echo "PROFILE=$PROFILE"; fi
+  } > "$STATE_FILE"
+}
+
 state_get() {
   [[ -f $STATE_FILE ]] || return 0
   sed -n "s/^$1=//p" "$STATE_FILE" | head -n1
@@ -138,8 +160,8 @@ parse_api_output() {
 QUERY_API='api.[apiId, dns.*]'
 
 info "Buzz Board setup"
-echo "    profile : ${PROFILE:-<default>}"
-echo "    region  : $REGION"
+echo "    profile : ${PROFILE:-<default>} (from $PROFILE_FROM)"
+echo "    region  : $REGION (from $REGION_FROM)"
 echo "    API name: $NAME"
 echo "    namespace: $NAMESPACE"
 echo "    key expiry: $(fmt_epoch "$EXPIRES_EPOCH") (epoch $EXPIRES_EPOCH)"
@@ -205,11 +227,7 @@ if [[ $REUSE -eq 0 ]]; then
     out=$("${AWS[@]}" appsync create-api --name "$NAME" --event-config "$EVENT_CONFIG" --query "$QUERY_API" --output text)
     parse_api_output "$out"
     # Record the id straight away so teardown can find it even if a later step fails.
-    {
-      echo "API_ID=$API_ID"
-      echo "REGION=$REGION"
-      echo "NAME=$NAME"
-    } > "$STATE_FILE"
+    write_state
     echo "    created API $API_ID (saved to $STATE_FILE)"
   fi
 fi
@@ -259,11 +277,29 @@ window.QUIZ_CONFIG = {
 EOF
 )
 
+# Values for the GitHub Pages workflow (.github/workflows/pages.yml), which writes config.js from them.
+print_repo_vars() {
+  info "Repository variables for GitHub Pages"
+  echo "    Set these in the repository: Settings > Secrets and variables > Actions > Variables."
+  echo "    The key is not a secret: anyone who opens the published page can read it."
+  echo
+  echo "    QUIZ_HTTP_DOMAIN=$HTTP_DOMAIN"
+  echo "    QUIZ_REALTIME_DOMAIN=$REALTIME_DOMAIN"
+  echo "    QUIZ_API_KEY=$API_KEY"
+  echo
+  echo "    Or with the GitHub CLI, from the repository folder:"
+  echo "      gh variable set QUIZ_HTTP_DOMAIN --body '$HTTP_DOMAIN'"
+  echo "      gh variable set QUIZ_REALTIME_DOMAIN --body '$REALTIME_DOMAIN'"
+  echo "      gh variable set QUIZ_API_KEY --body '$API_KEY'"
+  echo "    Then re-run the Pages workflow (Actions > Deploy to GitHub Pages > Run workflow)."
+}
+
 if [[ $DRY_RUN -eq 1 ]]; then
   info "Dry run: would write $CONFIG_FILE:"
   echo "$CONFIG_BODY"
   echo
   info "Dry run: would write $STATE_FILE with API_ID=$API_ID"
+  print_repo_vars
   exit 0
 fi
 
@@ -273,15 +309,14 @@ tmp="$CONFIG_FILE.tmp.$$"
 printf '%s\n' "$CONFIG_BODY" > "$tmp"
 mv "$tmp" "$CONFIG_FILE"
 
-{
-  echo "API_ID=$API_ID"
-  echo "REGION=$REGION"
-  echo "NAME=$NAME"
-} > "$STATE_FILE"
+write_state
 
 info "Done"
 echo "    API id          : $API_ID"
 echo "    http domain     : $HTTP_DOMAIN"
 echo "    realtime domain : $REALTIME_DOMAIN"
 echo "    key expires     : $(fmt_epoch "$EXPIRES_EPOCH")"
-echo "    Next: open site/index.html#host to check that it connects"
+print_repo_vars
+echo
+echo "    Next: open site/index.html#host to check that it connects."
+echo "    When the game is over: aws/teardown.sh deletes this API and its key."
