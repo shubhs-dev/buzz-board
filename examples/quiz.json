@@ -1,0 +1,65 @@
+{
+  "title": "General Knowledge Night",
+  "theme": { "name": "forest", "accent": "#f4a259" },
+  "categories": [
+    {
+      "title": "Space",
+      "clues": [
+        { "clue": "The planet closest to the Sun", "response": "Mercury" },
+        { "clue": "The largest planet in our solar system", "response": "Jupiter" },
+        { "clue": "The name of the galaxy our solar system belongs to", "response": "The Milky Way" },
+        { "clue": "In July 1969 he became the second person to walk on the Moon, about 20 minutes after Neil Armstrong", "response": "Buzz Aldrin" },
+        { "clue": "To the nearest minute, how long does sunlight take to reach Earth? Closest guess scores.", "response": "8 minutes (about 8 minutes 20 seconds on average)", "number": true }
+      ]
+    },
+    {
+      "title": "On the map",
+      "clues": [
+        { "clue": "The capital city of Australia", "response": "Canberra" },
+        { "clue": "The river that flows through Cairo", "response": "The Nile" },
+        { "clue": "The highest mountain above sea level, on the border of Nepal and China", "response": "Mount Everest" },
+        { "clue": "The smallest country in the world by area", "response": "Vatican City" },
+        { "clue": "The narrow strait between Spain and Morocco that joins the Atlantic Ocean to the Mediterranean Sea", "response": "The Strait of Gibraltar" }
+      ]
+    },
+    {
+      "title": "Kitchen",
+      "clues": [
+        { "clue": "The fruit that is the main ingredient of guacamole", "response": "Avocado" },
+        { "clue": "Paella comes from this region of Spain, whose capital city has the same name", "response": "Valencia" },
+        { "clue": "Weight for weight the most expensive spice, it is picked by hand from the stigmas of a crocus flower", "response": "Saffron" },
+        { "clue": "Éclairs and profiteroles are made from this light pastry, which puffs up in the oven", "response": "Choux pastry" },
+        { "clue": "Marzipan is made mainly from sugar and this ground nut", "response": "Almonds" }
+      ]
+    },
+    {
+      "title": "Science",
+      "clues": [
+        { "clue": "The number of sides on a hexagon", "response": "Six" },
+        { "clue": "The element whose chemical symbol is Au", "response": "Gold" },
+        { "clue": "The gas that plants take in from the air to make food by photosynthesis", "response": "Carbon dioxide" },
+        { "clue": "The boiling point of water at sea level, in degrees Fahrenheit", "response": "212 °F" },
+        { "clue": "In what year did Marie Curie win her first Nobel Prize? Closest guess scores.", "response": "1903 (Physics, shared with Pierre Curie and Henri Becquerel)", "number": true }
+      ]
+    },
+    {
+      "title": "Words",
+      "clues": [
+        { "clue": "A word that reads the same backwards as forwards, such as level or kayak", "response": "A palindrome" },
+        { "clue": "The name of the symbol &", "response": "Ampersand" },
+        { "clue": "The number of letters in the Greek alphabet", "response": "24" },
+        { "clue": "The language with the most native speakers in the world", "response": "Mandarin Chinese" },
+        { "clue": "Ludwik Zamenhof published this invented language in 1887, hoping it would become everyone's second language", "response": "Esperanto" }
+      ]
+    }
+  ],
+  "final": {
+    "category": "Firsts in flight",
+    "clue": "In May 1927 he made the first solo nonstop flight across the Atlantic, from New York to Paris",
+    "response": "Charles Lindbergh"
+  },
+  "tiebreakers": [
+    { "clue": "In what year did the Berlin Wall fall?", "response": "1989" },
+    { "clue": "How many bones are there in a typical adult human body?", "response": "206" }
+  ]
+}
