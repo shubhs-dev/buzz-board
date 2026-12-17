@@ -17,7 +17,7 @@ python3 -m http.server 8000 --directory site
 
 ## Development
 
-Needs Node 22 and pnpm (`corepack enable` sets up the version in `package.json`).
+Needs Node 26 and pnpm (`corepack enable` sets up the version in `package.json`).
 
 ```bash
 pnpm install

@@ -23,7 +23,8 @@ const server = createServer(async (req, res) => {
 await new Promise((r) => server.listen(0, '127.0.0.1', r));
 const base = `http://127.0.0.1:${server.address().port}/`;
 
-const browser = await chromium.launch();
+// CHROMIUM_PATH lets you use a Chromium you already have instead of the one Playwright downloads.
+const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH });
 const errors = [];
 const step = (name) => console.log('ok -', name);
 const state = (p) => p.evaluate(() => JSON.parse(JSON.stringify(window.__quizHost.state)));
