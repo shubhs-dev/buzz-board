@@ -1,0 +1,187 @@
+/* Shared by the host and player screens: colours, page basics and the buttons both use. */
+/* VOICE occasion: a lively team game in one room; host screen on the projector, players on laptops
+   IDEA a game-show set in warm stage colours: pale lit panels on a dark plum stage, and a big coral buzzer for each player
+   PICTURE host: the board, full width; player: one huge round buzzer that lights up when buzzers open
+   COLOUR Ember (dark): plum stage, lighter plum panels, pale tiles, coral for buzzers, the picking team and responses. Daylight (light): warm white page, sand panels, wine tiles, burnt orange highlights
+   TYPE Archivo 900 for values, clues and the buzzer, Archivo 400/600 for the rest
+   LAYOUT host: title bar with room code, board, teams band; player: name bar, buzzer centred, status under it */
+:root {
+  color-scheme: dark;
+  --bg: #231a24;
+  --stage: #35283a;
+  --tile: #f6eef2;
+  --tink: #5a2348;
+  --used: #2b2030;
+  --uink: #a58fae;
+  --ink: #fff;
+  --fg: 255 255 255;
+  --onink: #231a24;
+  --sun: #ff8a5c;
+  --sink: #231a24;
+  --hi: #ff8a5c;
+}
+/* Light mode: warm white page, sand panels, wine tiles */
+:root[data-theme='light'] {
+  color-scheme: light;
+  --bg: #faf7f2;
+  --stage: #ebe4d8;
+  --tile: #7a2e4d;
+  --tink: #fff;
+  --used: #ddd3c3;
+  --uink: #75685a;
+  --ink: #2b2230;
+  --fg: 43 34 48;
+  --onink: #fff;
+  --sun: #a83e07;
+  --sink: #fff;
+  --hi: #a83e07;
+}
+* {
+  box-sizing: border-box;
+  min-width: 0;
+}
+html,
+body {
+  height: 100%;
+}
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font:
+    16px/1.5 Archivo,
+    system-ui,
+    sans-serif;
+  overflow-x: clip;
+}
+button,
+input,
+select {
+  font: inherit;
+  color: inherit;
+}
+button {
+  cursor: pointer;
+}
+button:disabled {
+  cursor: default;
+}
+:focus-visible {
+  outline: 3px solid var(--hi);
+  outline-offset: 2px;
+}
+[hidden] {
+  display: none !important;
+}
+h1 {
+  margin: 0;
+  font-weight: 900;
+  font-size: clamp(30px, 4.4vw, 46px);
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+}
+.btn {
+  min-height: 44px;
+  padding: 0 18px;
+  border-radius: 10px;
+  border: 2px solid rgb(var(--fg) / 0.55);
+  background: transparent;
+  font-weight: 600;
+}
+.btn:hover {
+  background: rgb(var(--fg) / 0.12);
+}
+.btn.warn {
+  background: var(--sun);
+  color: var(--sink);
+  border-color: var(--sun);
+}
+.seg {
+  display: inline-flex;
+  padding: 3px;
+  border-radius: 12px;
+  background: var(--stage);
+}
+.seg button {
+  min-height: 40px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  font-weight: 700;
+}
+.seg button[aria-pressed='true'] {
+  background: var(--ink);
+  color: var(--onink);
+}
+.pill {
+  margin-left: auto;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.25);
+  font-size: 14px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.pill.ok {
+  background: var(--ink);
+  color: var(--onink);
+}
+h2 {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 800;
+  line-height: 1.1;
+}
+.big {
+  align-self: flex-start;
+  min-height: 52px;
+  padding: 0 26px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--ink);
+  color: var(--onink);
+  font-weight: 800;
+  font-size: 18px;
+}
+.big:hover {
+  background: var(--sun);
+}
+.sm {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 9px;
+  background: rgb(var(--fg) / 0.14);
+  font-weight: 700;
+}
+.sm:hover {
+  background: rgb(var(--fg) / 0.24);
+}
+.sm.go {
+  background: var(--ink);
+  color: var(--onink);
+}
+/* Big screens: controls scale with the window */
+@media (min-width: 900px) {
+  .btn,
+  .seg button {
+    min-height: clamp(42px, 4.8vh, 58px);
+    font-size: clamp(15px, 1.8vh, 20px);
+  }
+  .big {
+    min-height: clamp(52px, 6.6vh, 80px);
+    padding: 0 clamp(26px, 2.4vw, 40px);
+    font-size: clamp(18px, 2.5vh, 28px);
+  }
+  .sm {
+    min-height: clamp(44px, 5.4vh, 64px);
+    min-width: clamp(44px, 5.4vh, 64px);
+    font-size: clamp(15px, 2vh, 22px);
+  }
+  .pill {
+    padding: 5px 14px;
+    font-size: clamp(14px, 1.8vh, 20px);
+  }
+}
