@@ -1,18 +1,20 @@
 // Host screen: loads the saved game and quiz, lays out the page and wires up the parts.
-import { $, esc, getJSON, setJSON } from '../util.js';
+import { $, getJSON, setJSON } from '../util.js';
 import { SAMPLE, validQuiz } from '../quiz.js';
 import { fresh, validS, upgrade } from '../game.js';
-import { themeLabel } from '../theme-toggle.js';
 import { ctx, SK, CK } from './state.js';
 import { broadcast, startRealtime, startResending } from './realtime.js';
 import { render, initBoard } from './board.js';
 import { initClueScreen } from './clue.js';
+import { SETTINGS, drawSettings, initSettings } from './settings.js';
 
-const PAGE = (title) => `<main class="wrap">
-  <header><h1>${esc(title)}</h1>
+const PAGE = () => `<main class="wrap">
+  <header><h1 id="title"></h1>
     <div class="hbtns"><div class="seg" role="group" aria-label="How teams answer"><button type="button" data-mode="buzz">Buzzers</button><button type="button" data-mode="write">Everyone writes</button></div>
     <label class="btn" for="qfile" style="display:inline-flex;align-items:center">Load quiz file<input id="qfile" type="file" accept=".json,application/json" hidden></label>
-    <button class="btn" id="reset" type="button">New game</button><button class="btn" data-theme-btn type="button">${themeLabel()}</button></div></header>
+    <button class="btn" id="setbtn" type="button" aria-expanded="false" aria-controls="settings">Title and colours</button>
+    <button class="btn" id="reset" type="button">New game</button></div></header>
+  ${SETTINGS}
   <p class="msg" id="msg" role="status"></p>
   <div class="join" id="join"></div>
   <div class="board" id="board" role="grid" aria-label="Quiz board"></div>
@@ -26,13 +28,14 @@ const PAGE = (title) => `<main class="wrap">
 const BAD_FILE =
   'That file isn\'t a quiz file: it needs 1 to 6 categories, each with exactly 5 clues that have "clue" and "response". A "final" needs "category", "clue" and "response", and each tiebreaker needs "clue" and "response".';
 
-// A new game keeps the team names, timer, answer mode and room code.
-const newGame = () => {
+// A new game keeps the team names, timer, answer mode and room code, and the title and colours unless a new quiz file
+// brings its own.
+const newGame = (look) => {
   const { S, Q } = ctx;
   return fresh(
     Q,
     S.teams.map((t) => t.n),
-    { secs: S.secs, mode: S.mode, room: S.room },
+    { secs: S.secs, mode: S.mode, room: S.room, look },
   );
 };
 
@@ -41,9 +44,10 @@ export function host() {
   ctx.S = upgrade(validS(getJSON(SK)) ? getJSON(SK) : fresh(ctx.Q), ctx.Q);
   startResending();
 
-  $('app').innerHTML = PAGE(ctx.Q.title || 'Buzz Board');
+  $('app').innerHTML = PAGE();
   initBoard();
   initClueScreen();
+  initSettings();
 
   // New game needs a second click within a few seconds
   let armed = 0;
@@ -63,7 +67,7 @@ export function host() {
     armed = 0;
     b.textContent = 'New game';
     b.classList.remove('warn');
-    ctx.S = newGame();
+    ctx.S = newGame(ctx.S.look);
     ctx.msg = '';
     render();
     broadcast();
@@ -82,10 +86,10 @@ export function host() {
       }
       ctx.Q = q;
       setJSON(CK, ctx.Q);
-      ctx.S = newGame();
+      ctx.S = newGame({});
       ctx.msg = '';
-      document.querySelector('h1').textContent = ctx.Q.title || 'Buzz Board';
       render();
+      if (!$('settings').hidden) drawSettings(true);
       broadcast();
     } catch {
       ctx.msg = 'Could not read that file as JSON.';

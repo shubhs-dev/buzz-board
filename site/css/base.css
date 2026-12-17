@@ -2,7 +2,8 @@
 /* VOICE occasion: a lively team game in one room; host screen on the projector, players on laptops
    IDEA a game-show set in warm stage colours: pale lit panels on a dark plum stage, and a big coral buzzer for each player
    PICTURE host: the board, full width; player: one huge round buzzer that lights up when buzzers open
-   COLOUR Ember (dark): plum stage, lighter plum panels, pale tiles, coral for buzzers, the picking team and responses. Daylight (light): warm white page, sand panels, wine tiles, burnt orange highlights
+   COLOUR four preset themes (Ember, Forest, Graphite, Daylight) in js/look.js, plus one accent the host can change:
+     it fills the buzzer, highlights and the picking team. Ember (below) is the fallback before the script runs
    TYPE Archivo 900 for values, clues and the buzzer, Archivo 400/600 for the rest
    LAYOUT host: title bar with room code, board, teams band; player: name bar, buzzer centred, status under it */
 :root {
@@ -19,22 +20,7 @@
   --sun: #ff8a5c;
   --sink: #231a24;
   --hi: #ff8a5c;
-}
-/* Light mode: warm white page, sand panels, wine tiles */
-:root[data-theme='light'] {
-  color-scheme: light;
-  --bg: #faf7f2;
-  --stage: #ebe4d8;
-  --tile: #7a2e4d;
-  --tink: #fff;
-  --used: #ddd3c3;
-  --uink: #75685a;
-  --ink: #2b2230;
-  --fg: 43 34 48;
-  --onink: #fff;
-  --sun: #a83e07;
-  --sink: #fff;
-  --hi: #a83e07;
+  --edge: #ff8a5c;
 }
 * {
   box-sizing: border-box;
@@ -94,7 +80,7 @@ h1 {
 .btn.warn {
   background: var(--sun);
   color: var(--sink);
-  border-color: var(--sun);
+  border-color: var(--edge);
 }
 .seg {
   display: inline-flex;
@@ -146,6 +132,7 @@ h2 {
 }
 .big:hover {
   background: var(--sun);
+  color: var(--sink);
 }
 .sm {
   min-width: 44px;
