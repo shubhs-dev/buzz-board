@@ -4,7 +4,8 @@ A quiz board with live buzzers, for teams in one room. The host puts the board o
 players buzz in from their own phones or laptops. Scores are plain points: a right answer adds the tile's value and a
 wrong one takes it off.
 
-The whole game is one page, [`site/index.html`](site/index.html), with no build step.
+The game is plain HTML, CSS and JavaScript modules in [`site/`](site/), with no build step. Browsers only load modules
+over http, so serve the folder rather than opening `index.html` as a file.
 
 - [Try it in local mode](#try-it-in-local-mode)
 - [Running a game](#running-a-game)
@@ -12,6 +13,7 @@ The whole game is one page, [`site/index.html`](site/index.html), with no build 
 - [What players' devices receive](#what-players-devices-receive)
 - [Playing across devices with AWS](#playing-across-devices-with-aws)
 - [Hosting on GitHub Pages](#hosting-on-github-pages)
+- [Development](#development)
 
 ## Try it in local mode
 
@@ -83,15 +85,15 @@ A quiz is a JSON file. [`examples/quiz.json`](examples/quiz.json) is a complete 
 }
 ```
 
-| Field | Required | What it is |
-| --- | --- | --- |
-| `title` | no | Shown as the page title and heading on the host and player screens. Default: "Buzz Board". |
-| `theme` | no | `{"name": …, "accent": …}`, both keys optional. `name` is `ember` (default), `forest`, `graphite` or `daylight`. `accent` is a colour as `#rrggbb` or `#rgb`; without it the theme's own accent is used. A bad value is ignored and the quiz still loads. |
-| `categories` | yes | 1 to 6 categories. Each has a `title` and exactly 5 `clues`, worth 100 to 500 from top to bottom. |
-| `clue`, `response` | yes | Text for each clue. The response is shown only on the host's screen. |
-| `number` | no | `true` for a clue whose answer is a number: in Everyone writes mode the closest team can be marked right and nobody loses points. |
-| `final` | no | The Final round: `category`, `clue` and `response`. |
-| `tiebreakers` | no | A list of `{"clue", "response"}` number questions, used in order. A single `tiebreaker` object also works. |
+| Field              | Required | What it is                                                                                                                                                                                                                                                |
+| ------------------ | -------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `title`            | no       | Shown as the page title and heading on the host and player screens. Default: "Buzz Board".                                                                                                                                                                |
+| `theme`            | no       | `{"name": …, "accent": …}`, both keys optional. `name` is `ember` (default), `forest`, `graphite` or `daylight`. `accent` is a colour as `#rrggbb` or `#rgb`; without it the theme's own accent is used. A bad value is ignored and the quiz still loads. |
+| `categories`       | yes      | 1 to 6 categories. Each has a `title` and exactly 5 `clues`, worth 100 to 500 from top to bottom.                                                                                                                                                         |
+| `clue`, `response` | yes      | Text for each clue. The response is shown only on the host's screen.                                                                                                                                                                                      |
+| `number`           | no       | `true` for a clue whose answer is a number: in Everyone writes mode the closest team can be marked right and nobody loses points.                                                                                                                         |
+| `final`            | no       | The Final round: `category`, `clue` and `response`.                                                                                                                                                                                                       |
+| `tiebreakers`      | no       | A list of `{"clue", "response"}` number questions, used in order. A single `tiebreaker` object also works.                                                                                                                                                |
 
 The quiz file is read in the host's browser and kept in that browser's local storage. It is not uploaded to the
 site or to AWS.
@@ -188,15 +190,34 @@ page runs in local mode. Setting only some of them fails the run.
 After a game, run `aws/teardown.sh`, then delete the three variables (or set new ones from the next `setup.sh` run) and
 run the workflow again, so the published page no longer carries a dead key.
 
+## Development
+
+Needs Node 26 and pnpm (`corepack enable` sets up the version in `package.json`).
+
+```bash
+pnpm install
+pnpm check          # lint, format check and unit tests
+pnpm test:browser   # plays a short game in Chromium
+```
+
+`pnpm format` rewrites files with oxfmt. The game rules are in `site/js/game.js` and have no DOM code, so they can be
+tested in Node.
+
 ## Files
 
-| Path | What it is |
-| --- | --- |
-| `site/index.html` | The game: host and player screens. |
-| `site/config.example.js` | What `config.js` looks like. `config.js` itself is written by `setup.sh` or the Pages workflow and is never committed. |
-| `examples/quiz.json` | A complete example quiz. |
-| `aws/setup.sh`, `aws/teardown.sh` | Create and delete the AppSync Events API. |
-| `.github/workflows/pages.yml` | Publishes `site/` to GitHub Pages. |
+| Path                                 | What it is                                                                                                             |
+| ------------------------------------ | ---------------------------------------------------------------------------------------------------------------------- |
+| `site/index.html`                    | Loads the styles and scripts.                                                                                          |
+| `site/css/`                          | `base.css` for both screens, `host.css` for the board and clue screens, `player.css` for players.                      |
+| `site/js/game.js`, `site/js/quiz.js` | Game rules and scoring, and quiz file checks. No DOM code.                                                             |
+| `site/js/host/`, `site/js/player.js` | The host and player screens.                                                                                           |
+| `site/js/sync.js`                    | Sends messages through AppSync Events, or `BroadcastChannel` in local mode.                                            |
+| `tests/`                             | Unit tests (`node --test`) and a browser test that plays a short game.                                                 |
+| `site/config.example.js`             | What `config.js` looks like. `config.js` itself is written by `setup.sh` or the Pages workflow and is never committed. |
+| `examples/quiz.json`                 | A complete example quiz.                                                                                               |
+| `aws/setup.sh`, `aws/teardown.sh`    | Create and delete the AppSync Events API.                                                                              |
+| `.github/workflows/pages.yml`        | Publishes `site/` to GitHub Pages.                                                                                     |
+| `.github/workflows/test.yml`         | Runs lint, format check and tests on pull requests.                                                                    |
 
 ## Licence
 
