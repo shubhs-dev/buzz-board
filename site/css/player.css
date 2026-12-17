@@ -1,0 +1,207 @@
+/* player */
+.pl {
+  min-height: 100%;
+  max-width: 640px;
+  margin: 0 auto;
+  padding: clamp(18px, 4vw, 40px) 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+.pl h1 {
+  font-size: clamp(30px, 6vw, 42px);
+}
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 20px;
+  border-radius: 16px;
+  background: var(--stage);
+}
+.card label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-weight: 700;
+}
+.card input {
+  min-height: 52px;
+  padding: 8px 14px;
+  border: 2px solid rgb(var(--fg) / 0.6);
+  border-radius: 12px;
+  background: rgba(0, 0, 0, 0.15);
+  font-size: 20px;
+  font-weight: 700;
+}
+.card input#room {
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+}
+.picks {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  gap: 10px;
+}
+.picks button {
+  min-height: 64px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--ink);
+  color: var(--onink);
+  font-weight: 800;
+  font-size: 18px;
+}
+.picks button:hover {
+  background: var(--sun);
+}
+.me {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  font-weight: 700;
+}
+.me .pill {
+  margin-left: auto;
+}
+.linkbtn {
+  border: 0;
+  background: none;
+  padding: 6px 0;
+  text-decoration: underline;
+  font-weight: 600;
+  color: rgb(var(--fg) / 0.9);
+}
+.buzzwrap {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  text-align: center;
+}
+.buzz {
+  width: min(76vw, 380px);
+  aspect-ratio: 1;
+  border: 0;
+  border-radius: 50%;
+  background: var(--sun);
+  color: var(--sink);
+  font-weight: 900;
+  font-size: clamp(42px, 11vw, 76px);
+  letter-spacing: -0.02em;
+  box-shadow:
+    inset 0 -12px 0 rgba(0, 0, 0, 0.16),
+    0 10px 0 rgba(0, 0, 0, 0.18);
+}
+.buzz:active:not(:disabled) {
+  transform: translateY(6px);
+  box-shadow:
+    inset 0 -6px 0 rgba(0, 0, 0, 0.16),
+    0 4px 0 rgba(0, 0, 0, 0.18);
+}
+.buzz:disabled {
+  background: var(--stage);
+  color: rgb(var(--fg) / 0.7);
+  box-shadow: inset 0 0 0 8px rgb(var(--fg) / 0.22);
+  font-size: clamp(26px, 6vw, 40px);
+}
+.buzz.won:disabled {
+  background: var(--ink);
+  color: var(--onink);
+}
+.status {
+  margin: 0;
+  font-weight: 800;
+  font-size: clamp(20px, 4.6vw, 28px);
+  line-height: 1.2;
+  text-wrap: balance;
+}
+.sub {
+  margin: 0;
+  font-size: 15px;
+  color: rgb(var(--fg) / 0.88);
+}
+/* Player on a laptop: the buzzer takes most of the screen height */
+@media (min-width: 700px) {
+  .pl {
+    max-width: min(1200px, 100%);
+    padding: clamp(20px, 3.4vh, 44px) clamp(20px, 4vw, 64px);
+    gap: clamp(18px, 2.6vh, 32px);
+  }
+  .pl > h1,
+  .pl > .sub {
+    text-align: center;
+  }
+  .pl h1 {
+    font-size: clamp(36px, 6.4vh, 68px);
+  }
+  .card {
+    width: 100%;
+    max-width: 880px;
+    margin-inline: auto;
+    gap: clamp(14px, 2vh, 24px);
+    padding: clamp(20px, 3.2vh, 40px);
+  }
+  .card h2 {
+    font-size: clamp(22px, 3.2vh, 38px);
+  }
+  .card label {
+    font-size: clamp(17px, 2.3vh, 26px);
+  }
+  .card input {
+    min-height: clamp(52px, 7vh, 84px);
+    font-size: clamp(20px, 3.2vh, 36px);
+  }
+  .card .big {
+    align-self: stretch;
+  }
+  .picks {
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 14px;
+  }
+  .picks button {
+    min-height: clamp(64px, 10vh, 120px);
+    font-size: clamp(18px, 3vh, 34px);
+  }
+  .me {
+    font-size: clamp(18px, 2.6vh, 30px);
+  }
+  .me .pill {
+    padding: 6px 16px;
+    font-size: clamp(15px, 2.1vh, 24px);
+  }
+  .linkbtn {
+    font-size: clamp(16px, 2.1vh, 24px);
+  }
+  .buzzwrap {
+    gap: clamp(18px, 2.8vh, 34px);
+  }
+  .buzz {
+    width: min(60vh, 80vw, 760px);
+    font-size: clamp(56px, min(11vh, 9vw), 150px);
+    box-shadow:
+      inset 0 -16px 0 rgba(0, 0, 0, 0.16),
+      0 14px 0 rgba(0, 0, 0, 0.18);
+  }
+  .buzz:active:not(:disabled) {
+    transform: translateY(8px);
+  }
+  .buzz:disabled {
+    font-size: clamp(32px, min(6.6vh, 5vw), 84px);
+    box-shadow: inset 0 0 0 12px rgb(var(--fg) / 0.22);
+  }
+  .status {
+    font-size: clamp(24px, min(4.8vh, 3.8vw), 56px);
+  }
+  .sub {
+    font-size: clamp(16px, 2.3vh, 26px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .buzz:active:not(:disabled) {
+    transform: none;
+  }
+}
